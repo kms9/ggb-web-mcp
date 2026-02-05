@@ -1,471 +1,187 @@
-# Getting Started with GeoGebra MCP Tool
+# 快速开始指南
 
-Welcome to the GeoGebra MCP Tool! This guide will take you from installation to creating your first mathematical visualizations using the Model Context Protocol.
+本指南帮助你快速设置和使用 GGB Web MCP。
 
-## 🎯 What You'll Learn
+## 前置要求
 
-By the end of this guide, you'll be able to:
-- Install and configure the GeoGebra MCP Tool
-- Connect the tool to AI platforms like Claude
-- Create basic mathematical constructions
-- Export mathematical visualizations
-- Understand the tool architecture and capabilities
+- Node.js >= 18.0.0
+- npm 或 yarn
+- 支持 MCP 的 AI 客户端（如 Claude Desktop、Cursor）
 
-## 📋 Prerequisites
+## 安装步骤
 
-### System Requirements
-- **Node.js**: Version 18.0.0 or higher
-- **npm**: Latest version (comes with Node.js)
-- **Operating System**: Windows, macOS, or Linux
-- **Memory**: At least 4GB RAM available
-- **Disk Space**: 500MB for installation and dependencies
-
-### Knowledge Requirements
-- Basic command line usage
-- Understanding of JSON and REST APIs (helpful but not required)
-- Familiarity with mathematical concepts (for meaningful usage)
-
-## 🚀 Quick Installation
-
-### Step 1: Clone and Install
+### 1. 克隆项目
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/gebrai.git
-cd gebrai
+git clone git@github.com:kms9/ggb-web-mcp.git
+cd ggb-web-mcp
+```
 
-# Install dependencies
+### 2. 安装依赖
+
+```bash
 npm install
+```
 
-# Build the project
+### 3. 构建项目
+
+```bash
 npm run build
 ```
 
-### Step 2: Environment Setup
-
-Create a `.env` file in the root directory:
+### 4. 验证安装
 
 ```bash
-cp .env.example .env
+node dist/cli.js --version
 ```
 
-Edit the `.env` file with your preferences:
+应该输出：`GGB Web MCP v1.0.0`
 
-```env
-# Server Configuration
-PORT=3000
-LOG_LEVEL=info
-NODE_ENV=development
+## 配置 AI 客户端
 
-# GeoGebra Configuration  
-GEOGEBRA_APP_NAME=classic
-GEOGEBRA_WIDTH=800
-GEOGEBRA_HEIGHT=600
+### Claude Desktop
 
-# Performance Configuration
-INSTANCE_POOL_SIZE=2
-RESPONSE_TIMEOUT=30000
-```
+1. 打开 Claude Desktop 配置文件：
 
-### Step 3: Start the Server
+   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
-```bash
-# Development mode with hot reload
-npm run dev
-
-# Or production mode
-npm start
-```
-
-You should see output like:
-```
-[INFO] GeoGebra MCP Tool starting...
-[INFO] Registered tool: ping
-[INFO] Registered tool: geogebra_create_point
-[INFO] MCP server listening on stdio
-[INFO] Server ready - 42 tools available
-```
-
-## 🔗 Connecting to AI Platforms
-
-### Claude Integration
-
-The easiest way to use the GeoGebra MCP Tool is through Claude Desktop:
-
-1. **Install Claude Desktop** (if not already installed)
-2. **Configure MCP in Claude**:
-
-Edit your Claude Desktop configuration file:
-
-**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+2. 添加 MCP 服务器配置：
 
 ```json
 {
   "mcpServers": {
     "geogebra": {
       "command": "node",
-      "args": ["/path/to/gebrai/dist/index.js"],
-      "cwd": "/path/to/gebrai"
+      "args": ["/absolute/path/to/ggb-web-mcp/dist/cli.js"]
     }
   }
 }
 ```
 
-3. **Restart Claude Desktop**
-4. **Test the connection** by asking Claude to use a GeoGebra tool
+3. 重启 Claude Desktop
 
-### Manual MCP Client
+### Cursor IDE
 
-For developers who want direct control:
+1. 打开 Cursor 设置（Cmd/Ctrl + ,）
 
-```javascript
-import { MCPClient } from '@modelcontextprotocol/client';
-import { ChildProcessTransport } from '@modelcontextprotocol/client-transport-childprocess';
+2. 搜索 "MCP" 或 "Model Context Protocol"
 
-// Create MCP client
-const client = new MCPClient({
-  name: "geogebra-client",
-  version: "1.0.0"
-});
+3. 添加服务器配置：
 
-// Connect to server
-const transport = new ChildProcessTransport({
-  command: 'node',
-  args: ['./dist/index.js'],
-  cwd: './gebrai'
-});
-
-await client.connect(transport);
-
-// List available tools
-const tools = await client.call('tools/list');
-console.log('Available tools:', tools.result.tools.length);
-```
-
-## 🧪 Your First Mathematical Construction
-
-Let's create your first mathematical visualization step by step.
-
-### Example 1: Creating a Simple Triangle
-
-```javascript
-// Step 1: Test connectivity
-const pingResult = await client.call('tools/call', {
-  name: 'ping',
-  arguments: {}
-});
-console.log('Server response:', pingResult.result.content[0].text); // "pong"
-
-// Step 2: Clear any existing construction
-await client.call('tools/call', {
-  name: 'geogebra_clear_construction',
-  arguments: {}
-});
-
-// Step 3: Create three points
-await client.call('tools/call', {
-  name: 'geogebra_create_point',
-  arguments: { name: 'A', x: 0, y: 0 }
-});
-
-await client.call('tools/call', {
-  name: 'geogebra_create_point', 
-  arguments: { name: 'B', x: 3, y: 0 }
-});
-
-await client.call('tools/call', {
-  name: 'geogebra_create_point',
-  arguments: { name: 'C', x: 1.5, y: 2.6 }
-});
-
-// Step 4: Create the triangle sides
-await client.call('tools/call', {
-  name: 'geogebra_create_line_segment',
-  arguments: { name: 'AB', point1: 'A', point2: 'B' }
-});
-
-await client.call('tools/call', {
-  name: 'geogebra_create_line_segment',
-  arguments: { name: 'BC', point1: 'B', point2: 'C' }
-});
-
-await client.call('tools/call', {
-  name: 'geogebra_create_line_segment',
-  arguments: { name: 'CA', point1: 'C', point2: 'A' }
-});
-
-// Step 5: Export as PNG
-const exportResult = await client.call('tools/call', {
-  name: 'geogebra_export_png',
-  arguments: { scale: 2 }
-});
-
-const imageData = JSON.parse(exportResult.result.content[0].text);
-console.log('Triangle created! Image size:', imageData.dimensions);
-```
-
-### Example 2: Plotting a Function
-
-```javascript
-// Clear construction
-await client.call('tools/call', {
-  name: 'geogebra_clear_construction',
-  arguments: {}
-});
-
-// Create a quadratic function
-await client.call('tools/call', {
-  name: 'geogebra_create_function',
-  arguments: {
-    name: 'f',
-    expression: 'x^2 - 2*x + 1',
-    domain: { min: -3, max: 5 }
-  }
-});
-
-// Style the function
-await client.call('tools/call', {
-  name: 'geogebra_set_object_style',
-  arguments: {
-    objectName: 'f',
-    color: '#FF6B6B',
-    thickness: 3,
-    style: 'SOLID'
-  }
-});
-
-// Add axis labels
-await client.call('tools/call', {
-  name: 'geogebra_set_axes_labels',
-  arguments: {
-    xLabel: 'x',
-    yLabel: 'f(x) = x² - 2x + 1'
-  }
-});
-
-// Export the graph
-const result = await client.call('tools/call', {
-  name: 'geogebra_export_svg',
-  arguments: {}
-});
-
-const svgData = JSON.parse(result.result.content[0].text);
-console.log('Function plotted successfully!');
-```
-
-## 🎓 Using Educational Templates
-
-The tool includes pre-built educational activities:
-
-```javascript
-// List available templates for high school geometry
-const templatesResult = await client.call('tools/call', {
-  name: 'geogebra_list_educational_templates',
-  arguments: {
-    category: 'geometry',
-    gradeLevel: '9-12'
-  }
-});
-
-const templates = JSON.parse(templatesResult.result.content[0].text);
-console.log(`Found ${templates.count} geometry templates`);
-
-// Load a triangle properties template
-const loadResult = await client.call('tools/call', {
-  name: 'geogebra_load_educational_template',
-  arguments: {
-    templateId: 'basic-triangle-properties'
-  }
-});
-
-const activity = JSON.parse(loadResult.result.content[0].text);
-console.log(`Loaded: ${activity.template.name}`);
-console.log('Learning objectives:');
-activity.objectives.forEach(obj => console.log(`- ${obj}`));
-```
-
-## 📊 Performance Optimization
-
-For production usage, optimize performance:
-
-```javascript
-// Warm up the instance pool at startup
-await client.call('tools/call', {
-  name: 'performance_warm_up_pool',
-  arguments: { count: 2 }
-});
-
-// Monitor performance
-const statsResult = await client.call('tools/call', {
-  name: 'performance_get_stats',
-  arguments: {}
-});
-
-const stats = JSON.parse(statsResult.result.content[0].text);
-console.log(`Performance status: ${stats.summary.performanceStatus}`);
-console.log(`Average response time: ${stats.summary.averageResponseTime}`);
-```
-
-## 🛠️ Development Workflow
-
-### Project Structure Understanding
-
-```
-gebrai/
-├── src/
-│   ├── index.ts          # Main entry point
-│   ├── server.ts         # MCP server implementation
-│   ├── tools/
-│   │   ├── index.ts      # Tool registry
-│   │   ├── geogebra-tools.ts      # Core mathematical tools
-│   │   ├── educational-templates.ts  # Educational activities
-│   │   └── performance-tools.ts    # Performance monitoring
-│   ├── utils/
-│   │   ├── geogebra-instance.ts   # GeoGebra interface
-│   │   └── validation.ts          # Parameter validation
-│   └── types/
-│       └── mcp.ts        # Type definitions
-├── tests/                # Test suites
-├── docs/                 # Documentation
-└── examples/             # Example code
-```
-
-### Development Commands
-
-```bash
-# Development with hot reload
-npm run dev
-
-# Run tests
-npm test
-npm run test:watch    # Watch mode
-npm run test:coverage # With coverage
-
-# Code quality
-npm run lint          # Check linting
-npm run lint:fix      # Fix linting issues
-
-# Build and deploy
-npm run build         # Production build
-npm start            # Run production build
-```
-
-### Adding Custom Tools
-
-Create your own mathematical tools:
-
-```typescript
-// src/tools/custom-tools.ts
-import { ToolDefinition } from '../types/mcp';
-
-export const customTools: ToolDefinition[] = [
-  {
-    tool: {
-      name: 'my_custom_construction',
-      description: 'Create a custom mathematical construction',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          size: {
-            type: 'number',
-            description: 'Size parameter for the construction'
-          }
-        },
-        required: ['size']
+```json
+{
+  "mcp": {
+    "servers": {
+      "geogebra": {
+        "command": "node",
+        "args": ["/absolute/path/to/ggb-web-mcp/dist/cli.js"]
       }
-    },
-    handler: async (params) => {
-      const size = params['size'] as number;
-      
-      // Your custom logic here
-      // Use GeoGebra instance to create constructions
-      
-      return {
-        content: [{
-          type: 'text' as const,
-          text: JSON.stringify({
-            success: true,
-            message: `Custom construction created with size ${size}`
-          })
-        }]
-      };
     }
   }
-];
-
-// Register your tools in src/tools/index.ts
-import { customTools } from './custom-tools';
-customTools.forEach(tool => toolRegistry.register(tool));
+}
 ```
 
-## 🔍 Debugging and Troubleshooting
+## 启动服务
 
-### Enable Detailed Logging
+### 标准模式
 
 ```bash
-# Set log level to debug
-export LOG_LEVEL=debug
+npm start
+```
+
+服务启动后会：
+1. 启动 MCP 服务器（通过 stdin/stdout 通信）
+2. 启动 Web 服务器在 http://localhost:3000
+
+### 开发模式
+
+```bash
 npm run dev
 ```
 
-### Common Issues and Solutions
+支持热重载，适合开发调试。
 
-#### 1. Connection Issues
+### 指定端口
+
 ```bash
-# Check if server is running
-curl http://localhost:3000/health
-
-# Check MCP protocol communication
-npm run test:integration
+node dist/cli.js --port 3001
 ```
 
-#### 2. Performance Issues
-```javascript
-// Check instance pool status
-const poolStats = await client.call('tools/call', {
-  name: 'performance_get_pool_stats',
-  arguments: {}
-});
+## 验证服务
 
-console.log('Pool status:', JSON.parse(poolStats.result.content[0].text));
+### 检查 Web 服务器
+
+打开浏览器访问 http://localhost:3000，应该看到 GeoGebra 可视化界面。
+
+### 检查 API
+
+```bash
+# 获取服务器信息
+curl http://localhost:3000/mcp/info
+
+# 获取工具列表
+curl http://localhost:3000/mcp/tools
 ```
 
-#### 3. Mathematical Construction Errors
-```javascript
-// Get detailed object information
-const objectInfo = await client.call('tools/call', {
-  name: 'geogebra_get_objects',
-  arguments: {}
-});
+## 第一次使用
 
-console.log('Current objects:', JSON.parse(objectInfo.result.content[0].text));
+### 通过 AI 客户端
+
+在 Claude Desktop 或 Cursor 中尝试以下对话：
+
+> 帮我创建一个三角形，顶点分别在 (0,0)、(4,0) 和 (2,3)
+
+AI 会调用 `geogebra_create_polygon` 工具创建三角形，你可以在 http://localhost:3000 看到实时结果。
+
+### 通过 HTTP API
+
+```bash
+# 创建一个点
+curl -X POST http://localhost:3000/mcp/tools/geogebra_create_point \
+  -H "Content-Type: application/json" \
+  -d '{"name": "A", "x": 1, "y": 2}'
+
+# 创建一个圆
+curl -X POST http://localhost:3000/mcp/tools/geogebra_create_circle \
+  -H "Content-Type: application/json" \
+  -d '{"name": "c", "centerX": 0, "centerY": 0, "radius": 3}'
 ```
 
-## 📚 Next Steps
+## 常用命令
 
-Now that you have the basics working:
+| 命令 | 说明 |
+|------|------|
+| `npm start` | 启动生产服务器 |
+| `npm run dev` | 开发模式（热重载）|
+| `npm run build` | 构建项目 |
+| `npm test` | 运行测试 |
+| `npm run clean` | 清理构建产物 |
 
-1. **Explore More Tools**: Browse the [API Reference](../api/README.md) for all available tools
-2. **Try Advanced Examples**: Check out [tutorials](../tutorials/) for complex mathematical constructions  
-3. **Educational Use**: Review [Educational Resources](../educational/) for classroom applications
-4. **Performance Tuning**: Read the [Performance Guide](../support/performance.md) for optimization
-5. **Integration**: See [Integration Guide](integration-guide.md) for connecting to other platforms
+## 下一步
 
-## 🆘 Getting Help
+- 阅读 [API 参考](../api/README.md) 了解所有可用工具
+- 查看 [示例代码](../../examples/) 学习更多用法
+- 遇到问题？查看 [故障排除](../support/troubleshooting.md)
 
-- **Documentation**: Check our comprehensive [docs](../README.md)
-- **Troubleshooting**: See [common issues](../support/troubleshooting.md)
-- **FAQ**: Browse [frequently asked questions](../support/faq.md) 
-- **Community**: Join discussions on GitHub Issues
-- **Support**: Contact support for technical issues
+## 常见问题
 
-## 🎉 Success!
+### Q: Web 服务器端口被占用怎么办？
 
-You're now ready to create interactive mathematical visualizations with AI! The GeoGebra MCP Tool opens up powerful possibilities for mathematical exploration, education, and research.
+使用 `--port` 参数指定其他端口：
 
-Start experimenting with different mathematical constructions and discover how AI can enhance mathematical understanding through visualization.
+```bash
+node dist/cli.js --port 3001
+```
 
----
+### Q: 如何查看详细日志？
 
-**Next**: Try the [Basic Usage Tutorial](../tutorials/basic-usage.md) for more hands-on examples. 
+使用 `--log-level debug`：
+
+```bash
+node dist/cli.js --log-level debug
+```
+
+### Q: 多个 MCP 实例如何共享 Web 服务器？
+
+GGB Web MCP 使用锁文件机制自动协调多个实例。第一个启动的实例会成为主实例，后续实例自动连接到已有的 Web 服务器。

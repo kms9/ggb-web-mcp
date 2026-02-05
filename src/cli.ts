@@ -10,23 +10,28 @@
  */
 function showHelp() {
   console.log(`
-GeoGebra MCP Tool - Mathematical Visualization via Model Context Protocol
+GGB Web MCP - GeoGebra MCP Server with Web Visualization
 
 Usage:
-  npx @gebrai/gebrai [options]
+  ggb-web-mcp [options]
+  node dist/cli.js [options]
 
 Options:
   -h, --help        Show this help message
   -v, --version     Show version information
   --log-level LEVEL Set log level (error, warn, info, debug) [default: info]
-  --port PORT       Set server port [default: from stdin/stdout for MCP]
+  --port PORT       Set web server port [default: 3000]
 
 Examples:
-  npx @gebrai/gebrai                    # Start MCP server on stdin/stdout
-  npx @gebrai/gebrai --log-level debug  # Start with debug logging
-  npx @gebrai/gebrai --help             # Show this help
+  ggb-web-mcp                    # Start MCP server with web visualization
+  ggb-web-mcp --log-level debug  # Start with debug logging
+  ggb-web-mcp --port 3001        # Use custom port for web server
+  ggb-web-mcp --help             # Show this help
 
-For more information, visit: https://github.com/your-org/gebrai
+Web Visualization:
+  After starting, open http://localhost:3000 to view real-time constructions
+
+For more information, visit: https://github.com/kms9/ggb-web-mcp
 `);
 }
 
@@ -35,7 +40,7 @@ For more information, visit: https://github.com/your-org/gebrai
  */
 function showVersion() {
   const packageJson = require('../package.json');
-  console.log(`GeoGebra MCP Tool v${packageJson.version}`);
+  console.log(`GGB Web MCP v${packageJson.version}`);
 }
 
 /**
@@ -141,13 +146,13 @@ async function main() {
 
     // Server configuration
     const config = {
-      name: 'GeoGebra MCP Tool',
+      name: 'GGB Web MCP',
       version: '1.0.0',
-      description: 'Model Context Protocol server for GeoGebra mathematical visualization',
+      description: 'GeoGebra MCP Server with Web Visualization',
       logLevel: options.logLevel as 'error' | 'warn' | 'info' | 'debug'
     };
 
-    logger.info('Starting GeoGebra MCP Tool...');
+    logger.info('Starting GGB Web MCP...');
     logger.info(`Log level: ${config.logLevel}`);
 
     // Create and start the MCP server

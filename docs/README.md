@@ -1,99 +1,118 @@
-# GeoGebra MCP Tool Documentation
+# GGB Web MCP 文档
 
-Welcome to the comprehensive documentation for the GeoGebra MCP Tool - a Model Context Protocol server that enables AI models to create interactive mathematical visualizations and dynamic constructions.
+## 目录
 
-## 📚 Documentation Sections
+- [快速开始](./guides/getting-started.md)
+- [API 参考](./api/README.md)
+- [故障排除](./support/troubleshooting.md)
+- [常见问题](./support/faq.md)
 
-### 🔧 API Reference
-Complete reference for all available MCP tools and their usage.
+## 概述
 
-- **[API Overview](api/README.md)** - Introduction to the MCP tools architecture
-- **[Basic Tools](api/basic-tools.md)** - Core MCP functionality (ping, echo, server_info)
-- **[GeoGebra Tools](api/geogebra-tools.md)** - Mathematical construction and visualization tools
-- **[Educational Tools](api/educational-tools.md)** - Pre-built educational templates and activities
-- **[Performance Tools](api/performance-tools.md)** - Performance monitoring and optimization tools
-- **[JSON Schemas](api/schemas/)** - Complete tool schemas and validation rules
+GGB Web MCP 是一个 GeoGebra MCP 服务器，为 AI 模型提供数学可视化能力。
 
-### 🚀 Developer Guides
-Step-by-step guides for developers integrating the GeoGebra MCP Tool.
+### 核心特性
 
-- **[Getting Started](guides/getting-started.md)** - Quick setup and first steps
-- **[Integration Guide](guides/integration-guide.md)** - Integrating with AI platforms (Claude, ChatGPT, etc.)
-- **[Development Guide](guides/development-guide.md)** - Contributing and extending the tool
-- **[Deployment Guide](guides/deployment-guide.md)** - Production deployment and scaling
+1. **双协议支持**
+   - stdio 模式：标准 MCP 协议，用于 Claude Desktop、Cursor 等客户端
+   - HTTP/SSE 模式：基于 Web 的传输，支持浏览器和自定义客户端
 
-### 📖 Tutorials
-Practical, step-by-step tutorials for common use cases.
+2. **实时可视化**
+   - 内置 Web 服务器
+   - Socket.IO 实时同步
+   - 支持多客户端共享同一构造
 
-- **[Basic Usage](tutorials/basic-usage.md)** - Your first mathematical constructions
-- **[Mathematical Constructions](tutorials/mathematical-constructions.md)** - Geometry and algebraic constructions
-- **[Function Plotting](tutorials/function-plotting.md)** - Creating and manipulating mathematical functions
-- **[Advanced Features](tutorials/advanced-features.md)** - Complex mathematical modeling and animations
+3. **丰富的工具集**
+   - 几何构造（点、线、圆、多边形）
+   - 函数绘图（显函数、参数方程、隐函数）
+   - 代数运算（求解、化简、微积分）
+   - 动画控制（滑块、动画导出）
 
-### 🎓 Educational Resources
-Resources specifically designed for educators and students.
+## 架构
 
-- **[Use Cases](educational/use-cases.md)** - Real-world educational scenarios
-- **[Classroom Examples](educational/classroom-examples.md)** - Ready-to-use lesson plans
-- **[Teacher Guide](educational/teacher-guide.md)** - Pedagogical guidance and best practices
-- **[Student Activities](educational/student-activities.md)** - Interactive exercises and projects
+```
+┌─────────────────────────────────────────────────────┐
+│                    AI Client                         │
+│           (Claude Desktop / Cursor)                  │
+└─────────────────────┬───────────────────────────────┘
+                      │ stdio (JSON-RPC)
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│                  MCP Server                          │
+│  ┌───────────────────────────────────────────────┐  │
+│  │              Tool Registry                     │  │
+│  │  - geogebra_create_point                      │  │
+│  │  - geogebra_plot_function                     │  │
+│  │  - geogebra_solve_equation                    │  │
+│  │  - ...                                         │  │
+│  └───────────────────────────────────────────────┘  │
+└─────────────────────┬───────────────────────────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│              GeoGebra Instance Pool                  │
+│         (Puppeteer + Headless Browser)              │
+└─────────────────────┬───────────────────────────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│                 Web Server                           │
+│  ┌─────────────┐  ┌──────────────┐  ┌───────────┐  │
+│  │ HTTP API    │  │  Socket.IO   │  │   SSE     │  │
+│  │ /api/*      │  │  Real-time   │  │  /mcp/*   │  │
+│  └─────────────┘  └──────────────┘  └───────────┘  │
+└─────────────────────┬───────────────────────────────┘
+                      │
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│                 Web Browser                          │
+│            (Real-time Visualization)                 │
+└─────────────────────────────────────────────────────┘
+```
 
-### 🆘 Support & Troubleshooting
-Help and support resources for common issues.
+## 工具分类
 
-- **[Troubleshooting](support/troubleshooting.md)** - Common issues and solutions
-- **[FAQ](support/faq.md)** - Frequently asked questions
-- **[Performance](support/performance.md)** - Performance optimization and tuning
-- **[Migration](support/migration.md)** - Version updates and migration guides
+| 类别 | 工具数量 | 说明 |
+|------|---------|------|
+| 基础 | 5 | 命令执行、对象管理、导出 |
+| 几何 | 8 | 点、线、圆、多边形构造 |
+| 函数 | 6 | 函数绘图与分析 |
+| 代数 | 8 | 方程求解、表达式运算 |
+| 动画 | 4 | 滑块与动画控制 |
+| 教育 | 3 | 模板与课程创建 |
 
-### 💡 Examples
-Comprehensive code examples organized by complexity.
+## 使用示例
 
-- **[Basic Examples](examples/basic/)** - Simple tool usage examples
-- **[Intermediate Examples](examples/intermediate/)** - Moderate complexity scenarios
-- **[Advanced Examples](examples/advanced/)** - Complex mathematical modeling
+### 创建几何图形
 
-## 🎯 Quick Navigation
+```
+AI: 创建一个以原点为圆心、半径为 5 的圆
 
-### For AI Application Developers
-1. Start with [Getting Started Guide](guides/getting-started.md)
-2. Review [API Overview](api/README.md)
-3. Check [Integration Guide](guides/integration-guide.md)
-4. Explore [Basic Usage Tutorial](tutorials/basic-usage.md)
+工具调用: geogebra_create_circle
+参数: { "name": "c", "centerX": 0, "centerY": 0, "radius": 5 }
+```
 
-### For Mathematics Educators
-1. Review [Educational Use Cases](educational/use-cases.md)
-2. Explore [Classroom Examples](educational/classroom-examples.md)
-3. Read the [Teacher Guide](educational/teacher-guide.md)
-4. Try [Student Activities](educational/student-activities.md)
+### 绘制函数
 
-### For Students and Researchers
-1. Start with [Basic Usage Tutorial](tutorials/basic-usage.md)
-2. Progress through [Mathematical Constructions](tutorials/mathematical-constructions.md)
-3. Explore [Advanced Features](tutorials/advanced-features.md)
-4. Check [Examples](examples/) for inspiration
+```
+AI: 绘制 f(x) = sin(x) 在 [-2π, 2π] 的图像
 
-### Need Help?
-- Check [FAQ](support/faq.md) for quick answers
-- Review [Troubleshooting](support/troubleshooting.md) for common issues
-- See [Performance Guide](support/performance.md) for optimization tips
+工具调用: geogebra_plot_function
+参数: { "name": "f", "expression": "sin(x)", "xMin": -6.28, "xMax": 6.28 }
+```
 
-## 📊 Tool Categories
+### 求解方程
 
-| Category | Tools | Description |
-|----------|-------|-------------|
-| **Basic** | 3 tools | Core MCP functionality and server management |
-| **GeoGebra** | 25+ tools | Mathematical constructions, plotting, and visualization |
-| **Educational** | 10+ tools | Pre-built templates for common educational scenarios |
-| **Performance** | 5+ tools | Monitoring, profiling, and optimization |
+```
+AI: 求解方程 x² - 5x + 6 = 0
 
-## 🔗 External Resources
+工具调用: geogebra_solve_equation
+参数: { "equation": "x^2 - 5x + 6 = 0", "variable": "x" }
+```
 
-- [GeoGebra Official Documentation](https://www.geogebra.org/manual/en/)
-- [Model Context Protocol Specification](https://spec.modelcontextprotocol.io/)
-- [Project Repository](https://github.com/efebausal/gebrai)
-- [Community Forum](https://community.geogebra.org/)
+## 更多文档
 
----
-
-**Need to contribute to this documentation?** Check our [Development Guide](guides/development-guide.md) for guidelines on improving and extending these resources.
+- [基础工具 API](./api/basic-tools.md)
+- [教育工具 API](./api/educational-tools.md)
+- [性能工具 API](./api/performance-tools.md)
+- [GeoGebra 集成](./geogebra-integration.md)

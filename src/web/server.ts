@@ -254,9 +254,9 @@ export class WebServer {
     // Server info endpoint
     this.app.get('/mcp/info', (_req: Request, res: Response) => {
       res.json({
-        name: 'GeoGebra MCP Tool',
-        version: '1.1.0',
-        description: 'Model Context Protocol server for GeoGebra mathematical visualization',
+        name: 'GGB Web MCP',
+        version: '1.0.0',
+        description: 'GeoGebra MCP Server with Web Visualization',
         protocolVersion: '2024-11-05',
         toolCount: toolRegistry.getToolCount(),
         capabilities: {
@@ -339,8 +339,8 @@ export class WebServer {
               tools: { listChanged: false }
             },
             serverInfo: {
-              name: 'GeoGebra MCP Tool',
-              version: '1.1.0'
+              name: 'GGB Web MCP',
+              version: '1.0.0'
             }
           }
         };

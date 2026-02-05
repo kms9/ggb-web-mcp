@@ -1,12 +1,12 @@
 {
-  "name": "@gebrai/gebrai",
-  "version": "1.1.0",
-  "description": "Model Context Protocol server for GeoGebra mathematical visualization",
+  "name": "ggb-web-mcp",
+  "version": "1.0.0",
+  "description": "GeoGebra MCP Server with Web Visualization - AI-powered mathematical construction",
   "main": "dist/index.js",
   "private": false,
   "bin": {
-    "geogebra-mcp": "./dist/cli.js",
-    "gebrai": "./dist/cli.js"
+    "ggb-web-mcp": "./dist/cli.js",
+    "geogebra-mcp": "./dist/cli.js"
   },
   "files": [
     "dist/**/*",
@@ -48,17 +48,16 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gebrai/gebrai.git"
+    "url": "git+https://github.com/kms9/ggb-web-mcp.git"
   },
-  "homepage": "https://github.com/gebrai/gebrai#readme",
+  "homepage": "https://github.com/kms9/ggb-web-mcp#readme",
   "bugs": {
-    "url": "https://github.com/gebrai/gebrai/issues"
+    "url": "https://github.com/kms9/ggb-web-mcp/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@gebrai/gebrai": "^1.0.1",
     "@types/express": "^5.0.6",
     "@types/socket.io": "^3.0.1",
     "@types/socket.io-client": "^1.4.36",
